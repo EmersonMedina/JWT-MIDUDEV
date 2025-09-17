@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Home</h1>
+    <p>Public route</p>
+    <% if (!username) { %>
+    <div class="container">
+      <form id="loginForm">
+        <input type="text" name="username" placeholder="Username" />
+        <input type="password" name="password" placeholder="Password" />
+        <button type="submit">Login</button>
+      </form>
+      <form id="registerForm">
+        <input type="text" name="username" placeholder="Username" />
+        <input type="password" name="password" placeholder="Password" />
+        <button type="submit">Register</button>
+      </form>
+    </div>
+    <% } %> <% if (username) { %>
+    <form id="logoutForm">
+      <button type="submit">Logout</button>
+    </form>
+    <% } %>
+  </body>
+
+  <script>
+    const BASE_URL = "http://localhost:3000";
+
+    const loginForm = document.querySelector("#loginForm");
+    const registerForm = document.querySelector("#registerForm");
+    const logoutButton = document.querySelector("#logoutForm");
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", async (e) => {
+        try {
+          e.preventDefault();
+          const username = loginForm.username.value;
+          const password = loginForm.password.value;
+
+          const response = await fetch(`${BASE_URL}/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.user) {
+            window.location.href = "/protected";
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      });
+    }
+
+    if (logoutButton) {
+      try {
+        logoutButton.addEventListener("click", async (e) => {
+          e.preventDefault();
+          const response = await fetch(`${BASE_URL}/logout`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          const data = await response.json();
+
+          if (data.messaje) {
+            window.location.href = "/";
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      background-color: #333;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      max-width: 60%;
+      gap: 10px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background-color: #1084e4;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
+</html>
